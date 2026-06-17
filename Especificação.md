@@ -32,7 +32,6 @@ Tipos de mensagem: `HANDSHAKE`, `HEARTBEAT`, `HEARTBEAT_ACK`, `CREATE_GROUP`, `A
 - **Stateful ou stateless:** stateful. O peer mantém conexões abertas, relógio atual, histórico por grupo e lista de membros online. `MSG_SYNC_REQ/RES` é o mecanismo de recuperação de estado após desconexão (Cap. 3.4).
 - **Virtualização:** não se aplica. Para testes, múltiplas instâncias locais em portas distintas resolvem o problema sem overhead extra.
 
----
 
 ## Persistência local
 
@@ -40,9 +39,16 @@ Tipos de mensagem: `HANDSHAKE`, `HEARTBEAT`, `HEARTBEAT_ACK`, `CREATE_GROUP`, `A
 - `data/groups.json` — grupos e membros
 - `data/messages/{groupId}.json` — histórico por grupo (usado no sync de reconexão)
 
----
 
 ## Testes
 
 - **Unitários (JUnit):** `LamportClock`, `StorageManager`, `MessageDispatcher` — sem dependência de rede.
 - **Integração:** 3 instâncias locais em portas diferentes, orquestradas via `ProcessBuilder`. Cenários: ordenação de mensagens por Lamport, sync após desconexão, adição de membro e reconexão entre peers.
+
+
+## Replicação e Consistência
+
+O estado dos grupos e e histórico de mensagens serão replicados.
+Modelo de consistência: consistência causal (já temos isso com o relógio de Lamport).
+Faremos uma distribuição dinâmica das cópias. Cada peer que pertence a um grupo guarda uma cópia completa das mensagens e estados daquele grupo. Quando um novo membro é adicionado, ele não recebe o histórico (por definição do projeto) mas passa a ser uma nova réplica a partir daquele momento. Quando um peer fecha o programa, uma réplica some.
+Protocolo de consistência: replicação ativa, implementada por nós. Quando um peer envia CHAT_MSG, todos os membros do grupo armazenam localmente. O MSG_SYNC_REQ/RES cobre o caso de quem estava offline.
