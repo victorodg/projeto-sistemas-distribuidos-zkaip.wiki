@@ -76,7 +76,7 @@ o sistema só para completamente se todos os peers de um grupo estiverem offline
 
 Heartbeat com timeout. Cada peer envia HEARTBEAT periodicamente para todas as conexões abertas e espera HEARTBEAT_ACK dentro de um intervalo. Se não responder após algumas tentativas, o peer é marcado como offline. Quando a conexão TCP cai abruptamente (crash), o IOException na thread de leitura já detecta imediatamente.
 
-- Qual protocolo utilizar?
+- Qual protocolo utilizar? (SRM, raft, commit distribuído, 2pc, ...)
 
 Detecção: heartbeat + timeout
 Recuperação: MSG_SYNC_REQ / MSG_SYNC_RES na reconexão
