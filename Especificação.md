@@ -58,9 +58,34 @@ Protocolo de consistência: replicação ativa, implementada por nós. Quando um
 ## Tolerância a falhas
 
 - Para seu projeto, é mais importante disponibilidade ou confiabilidade?
+
+Disponibilidade. Em um sistema de chat, é preferível que os peers consigam continuar enviando e recebendo mensagens mesmo que outros membros do grupo estejam offline
+
 - Quais tipos de falha deseja-se tolerar? (crash, omissão, temporal, resposta, bizantina)
+
+Crash: sim — é o caso principal. Peer cai e volta depois.
+Omissão: parcialmente — o TCP já retrasmite pacotes perdidos. Omissões na camada de aplicação (peer offline no momento do envio) são cobertas pelo sync na reconexão.
+Temporal: sim — heartbeat com timeout detecta peers que pararam de responder.
+Resposta e Bizantina: não. Assumimos que os peers são honestos. Detectar comportamento malicioso estaria fora do escopo.
+
 - Quantos processos falhantes serão suportados?
+
+o sistema só para completamente se todos os peers de um grupo estiverem offline ao mesmo tempo, o que é o comportamento esperado de qualquer chat.
+
 - Qual estratégia para detectar falhas?
+
+Heartbeat com timeout. Cada peer envia HEARTBEAT periodicamente para todas as conexões abertas e espera HEARTBEAT_ACK dentro de um intervalo. Se não responder após algumas tentativas, o peer é marcado como offline. Quando a conexão TCP cai abruptamente (crash), o IOException na thread de leitura já detecta imediatamente.
+
 - Qual protocolo utilizar?
+
+Detecção: heartbeat + timeout
+Recuperação: MSG_SYNC_REQ / MSG_SYNC_RES na reconexão
+
 - Quais as consequências do teorema CAP para o projeto?
+
+O projeto escolhe AP: disponibilidade (peers continuam operando durante a partição) sobre consistência forte (durante uma partição, dois subgrupos podem divergir no histórico). Quando a partição se resolve e os peers se reconectam, o MSG_SYNC_REQ/RES converge os estados. Isso é exatamente o modelo de consistência eventual que já foi adotado.
+
 - Como recuperar da falha?
+
+Peer volta online: lê groups.json do disco, reconecta aos membros do grupo, envia MSG_SYNC_REQ com o último clock conhecido, recebe as mensagens perdidas via MSG_SYNC_RES e as exibe ordenadas por Lamport.
+Conexão TCP cai abruptamente: a thread de leitura captura o IOException, marca o peer como offline, e uma thread de reconexão tenta reestabelecer a conexão periodicamente.
