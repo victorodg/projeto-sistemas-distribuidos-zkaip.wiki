@@ -53,3 +53,14 @@ Modelo de consistência: consistência sequencial (já temos isso com o relógio
 Faremos uma distribuição dinâmica das cópias. Cada peer que pertence a um grupo guarda uma cópia completa das mensagens e estados daquele grupo. Quando um novo membro é adicionado, ele não recebe o histórico (por definição do projeto) mas passa a ser uma nova réplica a partir daquele momento. Quando um peer fecha o programa, uma réplica some.
 Protocolo de consistência: replicação ativa, implementada por nós. Quando um peer envia CHAT_MSG, todos os membros do grupo armazenam localmente. O MSG_SYNC_REQ/RES cobre o caso de quem estava offline.
 (Talvez pensar em algum tipo de "pruning"???)
+
+
+## Tolerância a falhas
+
+- Para seu projeto, é mais importante disponibilidade ou confiabilidade?
+- Quais tipos de falha deseja-se tolerar? (crash, omissão, temporal, resposta, bizantina)
+- Quantos processos falhantes serão suportados?
+- Qual estratégia para detectar falhas?
+- Qual protocolo utilizar?
+- Quais as consequências do teorema CAP para o projeto?
+- Como recuperar da falha?
